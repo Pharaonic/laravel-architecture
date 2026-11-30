@@ -5,7 +5,7 @@ Install the package with Composer; the service provider registers itself. There 
 ### Requirements
 
 - PHP >= 8.0
-- Laravel >= 6.20
+- Laravel >= 7.30
 
 ### Composer Installation
 
