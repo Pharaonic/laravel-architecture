@@ -9,19 +9,21 @@ use Pharaonic\Laravel\Architecture\Context;
 use Pharaonic\Laravel\Architecture\Data;
 use Pharaonic\Laravel\Architecture\Service;
 use Pharaonic\Laravel\Architecture\Task;
+use Pharaonic\Laravel\Architecture\Tests\TestCase;
 
 /**
  * Every test writes into its own copy of the Testbench skeleton.
  */
 beforeEach(function () {
-    $this->applicationBase = sys_get_temp_dir().'/architecture-'.bin2hex(random_bytes(6));
-    (new Filesystem)->copyDirectory(__DIR__.'/../../../vendor/orchestra/testbench-core/laravel', $this->applicationBase);
+    TestCase::$applicationBase = sys_get_temp_dir().'/architecture-'.bin2hex(random_bytes(6));
+    (new Filesystem)->copyDirectory(__DIR__.'/../../../vendor/orchestra/testbench-core/laravel', TestCase::$applicationBase);
     writeComposer(['App\\' => 'app/', 'Modules\\' => 'modules/', 'Domain\\Shared\\' => 'src/Shared']);
     $this->refreshApplication();
 });
 
 afterEach(function () {
-    (new Filesystem)->deleteDirectory($this->applicationBase);
+    (new Filesystem)->deleteDirectory((string) TestCase::$applicationBase);
+    TestCase::$applicationBase = null;
 });
 
 /**
@@ -29,7 +31,7 @@ afterEach(function () {
  */
 function writeComposer(array $psr4): void
 {
-    file_put_contents(test()->applicationBase.'/composer.json', (string) json_encode(['autoload' => ['psr-4' => $psr4]]));
+    file_put_contents(TestCase::$applicationBase.'/composer.json', (string) json_encode(['autoload' => ['psr-4' => $psr4]]));
 }
 
 /**
@@ -45,9 +47,9 @@ function runGenerator(string $command, array $parameters): array
 
 function generated(string $file): string
 {
-    test()->assertFileExists(test()->applicationBase.'/'.$file);
+    test()->assertFileExists(TestCase::$applicationBase.'/'.$file);
 
-    return (string) file_get_contents(test()->applicationBase.'/'.$file);
+    return (string) file_get_contents(TestCase::$applicationBase.'/'.$file);
 }
 
 /**
@@ -55,7 +57,7 @@ function generated(string $file): string
  */
 function loadGenerated(string $file, string $class): string
 {
-    $path = test()->applicationBase.'/'.$file;
+    $path = TestCase::$applicationBase.'/'.$file;
     exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $status);
     test()->assertSame(0, $status, implode("\n", $output));
 
@@ -88,8 +90,8 @@ test('it writes the default destination with the suffix', function (string $comm
 test('it does not duplicate the suffix', function () {
     runGenerator('make:action', ['name' => 'CreateOrderAction']);
 
-    $this->assertFileExists($this->applicationBase.'/app/Actions/CreateOrderAction.php');
-    $this->assertFileDoesNotExist($this->applicationBase.'/app/Actions/CreateOrderActionAction.php');
+    $this->assertFileExists(TestCase::$applicationBase.'/app/Actions/CreateOrderAction.php');
+    $this->assertFileDoesNotExist(TestCase::$applicationBase.'/app/Actions/CreateOrderActionAction.php');
 });
 
 test('the suffix alone is refused', function () {
@@ -119,7 +121,7 @@ test('invalid names are refused', function () {
 test('a custom path takes its namespace from composer psr4', function () {
     runGenerator('make:action', ['name' => 'CreateOrder', '--path' => 'modules/Orders/Actions']);
     runGenerator('make:service', ['name' => 'Money', '--path' => 'src/Shared/Services']);
-    runGenerator('make:data', ['name' => 'Order', '--path' => $this->applicationBase.'/modules/Orders/Data/']);
+    runGenerator('make:data', ['name' => 'Order', '--path' => TestCase::$applicationBase.'/modules/Orders/Data/']);
 
     $this->assertStringContainsString('namespace Modules\\Orders\\Actions;', generated('modules/Orders/Actions/CreateOrderAction.php'));
     $this->assertStringContainsString('namespace Domain\\Shared\\Services;', generated('src/Shared/Services/MoneyService.php'));
@@ -147,7 +149,7 @@ test('an unmapped path is refused', function () {
 
     $this->assertSame(1, $status);
     $this->assertStringContainsString('No autoload.psr-4 path of composer.json contains [elsewhere/Actions].', $output);
-    $this->assertDirectoryDoesNotExist($this->applicationBase.'/elsewhere');
+    $this->assertDirectoryDoesNotExist(TestCase::$applicationBase.'/elsewhere');
 });
 
 test('an ambiguous mapping is refused', function () {
@@ -169,7 +171,7 @@ test('a directory that is not a namespace is refused', function () {
 
 test('an existing file is kept without force', function () {
     runGenerator('make:action', ['name' => 'CreateOrder']);
-    file_put_contents($this->applicationBase.'/app/Actions/CreateOrderAction.php', 'custom');
+    file_put_contents(TestCase::$applicationBase.'/app/Actions/CreateOrderAction.php', 'custom');
 
     [$status, $output] = runGenerator('make:action', ['name' => 'CreateOrder']);
 
@@ -235,15 +237,15 @@ test('service categories are mutually exclusive', function () {
 
     $this->assertSame(1, $status);
     $this->assertStringContainsString('Choose one of --business, --integration and --boundary.', $output);
-    $this->assertDirectoryDoesNotExist($this->applicationBase.'/app/Services');
+    $this->assertDirectoryDoesNotExist(TestCase::$applicationBase.'/app/Services');
 });
 
 test('published stubs replace the package stubs', function () {
     Artisan::call('vendor:publish', ['--tag' => 'architecture-stubs']);
 
-    $this->assertFileExists($this->applicationBase.'/stubs/architecture/action.stub');
+    $this->assertFileExists(TestCase::$applicationBase.'/stubs/architecture/action.stub');
 
-    file_put_contents($this->applicationBase.'/stubs/architecture/action.stub', "<?php\n\nnamespace {{ namespace }};\n\n// Custom\nfinal class {{ class }} extends \\Pharaonic\\Laravel\\Architecture\\Action\n{\n}\n");
+    file_put_contents(TestCase::$applicationBase.'/stubs/architecture/action.stub', "<?php\n\nnamespace {{ namespace }};\n\n// Custom\nfinal class {{ class }} extends \\Pharaonic\\Laravel\\Architecture\\Action\n{\n}\n");
 
     runGenerator('make:action', ['name' => 'CreateOrder']);
     runGenerator('make:task', ['name' => 'CalculateTotal']);
@@ -254,7 +256,7 @@ test('published stubs replace the package stubs', function () {
 });
 
 test('a partially published stub directory falls back to the package', function () {
-    mkdir($this->applicationBase.'/stubs/architecture', 0777, true);
+    mkdir(TestCase::$applicationBase.'/stubs/architecture', 0777, true);
 
     $this->assertSame(0, runGenerator('make:data', ['name' => 'User'])[0]);
     $this->assertStringContainsString('extends Data', generated('app/Data/UserData.php'));
