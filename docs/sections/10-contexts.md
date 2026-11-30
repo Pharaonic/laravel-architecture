@@ -5,8 +5,8 @@ A Context holds mutable state for one operation and is passed explicitly between
 ```php title="app/Contexts/OrderContext.php"
 namespace App\Contexts;
 
-use App\Order;
-use App\User;
+use App\Models\Order;
+use App\Models\User;
 use Pharaonic\Laravel\Architecture\Context;
 
 class OrderContext extends Context
@@ -53,7 +53,7 @@ Each pipeline Task reads what the previous ones wrote and adds its own part.
   namespace App\Tasks;
 
   use App\Contexts\OrderContext;
-  use App\Product;
+  use App\Models\Product;
   use Closure;
   use Pharaonic\Laravel\Architecture\Task;
   use RuntimeException;
@@ -84,7 +84,7 @@ Each pipeline Task reads what the previous ones wrote and adds its own part.
   namespace App\Tasks;
 
   use App\Contexts\OrderContext;
-  use App\Order;
+  use App\Models\Order;
   use Closure;
   use Pharaonic\Laravel\Architecture\Task;
 
