@@ -30,6 +30,7 @@ There is no configuration. Publish tags and registered Artisan names are public 
 - The package requires `laravel/framework`, not single `illuminate/*` components: `Data::fromRequest()` uses `Illuminate\Foundation\Http\FormRequest`, and the generators need a full application (application path, base path and its `composer.json`).
 - Hydration builds the object with `new $class(...$arguments)` in a `strict_types` file, never `ReflectionClass::newInstanceArgs()`, which calls the constructor without strict types and would coerce scalars.
 - The generators extend no `make:*` command of Laravel, and Laravel ships none of the five names (checked on 6.x, 11.x, 12.x and 13.x). A package registered after this one that defines the same name replaces it, as Artisan always does.
+- From `11.x` on, the container's `make()` is generic, so `make()` and `tasks()` return its result directly; up to `10.x` they narrow its `mixed` result with `assert()`. The behavior is the same on every line.
 - From `10.x` on, `resources/boost` holds the Laravel Boost guideline and the `architecture-development` skill. They are the same on every line from `10.x` and are never export-ignored, because Boost reads them from `vendor/`.
 - Readonly Data properties need PHP 8.1: their test is skipped on PHP 8.0.
 
