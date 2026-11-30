@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 12.0.0 - Unreleased
+
+`12.x` supports Laravel 12 on PHP 8.2, 8.3, 8.4 and 8.5.
+
+### Compatibility
+
+- Laravel 12.0+ on PHP 8.2, 8.3, 8.4 and 8.5.
+- The same API, generators and behavior as 11.0.0.
+
 ## 11.0.0 - Unreleased
 
 `11.x` supports Laravel 11 on PHP 8.2, 8.3 and 8.4.
