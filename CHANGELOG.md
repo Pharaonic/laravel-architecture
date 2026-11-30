@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 13.0.0 - Unreleased
+
+`13.x` supports Laravel 13 on PHP 8.3, 8.4 and 8.5.
+
+### Compatibility
+
+- Laravel 13.0+ on PHP 8.3, 8.4 and 8.5.
+- The same API, generators and behavior as 12.0.0.
+
 ## 12.0.0 - Unreleased
 
 `12.x` supports Laravel 12 on PHP 8.2, 8.3, 8.4 and 8.5.
