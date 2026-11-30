@@ -19,9 +19,6 @@ abstract class Service
      */
     public static function make(array $parameters = []): static
     {
-        $instance = Container::getInstance()->make(static::class, $parameters);
-        assert($instance instanceof static);
-
-        return $instance;
+        return Container::getInstance()->make(static::class, $parameters);
     }
 }
