@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Architecture\Tests\Feature\Console;
-
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Pharaonic\Laravel\Architecture\Action;
@@ -11,298 +9,253 @@ use Pharaonic\Laravel\Architecture\Context;
 use Pharaonic\Laravel\Architecture\Data;
 use Pharaonic\Laravel\Architecture\Service;
 use Pharaonic\Laravel\Architecture\Task;
-use Pharaonic\Laravel\Architecture\Tests\TestCase;
 
 /**
  * Every test writes into its own copy of the Testbench skeleton.
  */
-final class GeneratorCommandsTest extends TestCase
+beforeEach(function () {
+    $this->applicationBase = sys_get_temp_dir().'/architecture-'.bin2hex(random_bytes(6));
+    (new Filesystem)->copyDirectory(__DIR__.'/../../../vendor/orchestra/testbench-core/laravel', $this->applicationBase);
+    writeComposer(['App\\' => 'app/', 'Modules\\' => 'modules/', 'Domain\\Shared\\' => 'src/Shared']);
+    $this->refreshApplication();
+});
+
+afterEach(function () {
+    (new Filesystem)->deleteDirectory($this->applicationBase);
+});
+
+/**
+ * @param  array<string, string|array<int, string>>  $psr4
+ */
+function writeComposer(array $psr4): void
 {
-    private string $base;
+    file_put_contents(test()->applicationBase.'/composer.json', (string) json_encode(['autoload' => ['psr-4' => $psr4]]));
+}
 
-    protected function setUp(): void
-    {
-        $this->base = sys_get_temp_dir().'/architecture-'.bin2hex(random_bytes(6));
-        (new Filesystem)->copyDirectory(__DIR__.'/../../../vendor/orchestra/testbench-core/laravel', $this->base);
-        $this->composer(['App\\' => 'app/', 'Modules\\' => 'modules/', 'Domain\\Shared\\' => 'src/Shared']);
+/**
+ * @param  array<string, mixed>  $parameters
+ * @return array{0: int, 1: string}
+ */
+function runGenerator(string $command, array $parameters): array
+{
+    $status = Artisan::call($command, $parameters);
 
-        parent::setUp();
-    }
+    return [$status, Artisan::output()];
+}
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
+function generated(string $file): string
+{
+    test()->assertFileExists(test()->applicationBase.'/'.$file);
 
-        (new Filesystem)->deleteDirectory($this->base);
-    }
+    return (string) file_get_contents(test()->applicationBase.'/'.$file);
+}
 
-    protected function getBasePath()
-    {
-        return $this->base;
-    }
+/**
+ * Load a generated class, after checking its syntax, and return its name.
+ */
+function loadGenerated(string $file, string $class): string
+{
+    $path = test()->applicationBase.'/'.$file;
+    exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $status);
+    test()->assertSame(0, $status, implode("\n", $output));
 
-    /**
-     * @param  array<string, string|array<int, string>>  $psr4
-     */
-    private function composer(array $psr4): void
-    {
-        file_put_contents($this->base.'/composer.json', (string) json_encode(['autoload' => ['psr-4' => $psr4]]));
-    }
+    require_once $path;
+    test()->assertTrue(class_exists($class, false), $class);
 
-    /**
-     * @param  array<string, mixed>  $parameters
-     * @return array{0: int, 1: string}
-     */
-    private function make(string $command, array $parameters): array
-    {
-        $status = Artisan::call($command, $parameters);
+    return $class;
+}
 
-        return [$status, Artisan::output()];
-    }
+dataset('generator defaults', [
+    'action' => ['make:action', 'app/Actions', 'Action', Action::class],
+    'task' => ['make:task', 'app/Tasks', 'Task', Task::class],
+    'service' => ['make:service', 'app/Services/Business', 'Service', Service::class],
+    'data' => ['make:data', 'app/Data', 'Data', Data::class],
+    'context' => ['make:context', 'app/Contexts', 'Context', Context::class],
+]);
 
-    private function contents(string $file): string
-    {
-        $this->assertFileExists($this->base.'/'.$file);
+test('it writes the default destination with the suffix', function (string $command, string $directory, string $suffix, string $base) {
+    $unique = 'Sample'.bin2hex(random_bytes(3));
+    [$status, $output] = runGenerator($command, ['name' => $unique]);
+    $file = $directory.'/'.$unique.$suffix.'.php';
+    $namespace = 'App\\'.str_replace('/', '\\', substr($directory, 4));
 
-        return (string) file_get_contents($this->base.'/'.$file);
-    }
+    $this->assertSame(0, $status);
+    $this->assertStringContainsString('['.$file.'] created.', $output);
+    $this->assertStringContainsString('namespace '.$namespace.';', generated($file));
+    $this->assertTrue(is_subclass_of(loadGenerated($file, $namespace.'\\'.$unique.$suffix), $base));
+})->with('generator defaults');
 
-    /**
-     * Load a generated class, after checking its syntax, and return its name.
-     */
-    private function load(string $file, string $class): string
-    {
-        exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($this->base.'/'.$file).' 2>&1', $output, $status);
-        $this->assertSame(0, $status, implode("\n", $output));
+test('it does not duplicate the suffix', function () {
+    runGenerator('make:action', ['name' => 'CreateOrderAction']);
 
-        require_once $this->base.'/'.$file;
-        $this->assertTrue(class_exists($class, false), $class);
+    $this->assertFileExists($this->applicationBase.'/app/Actions/CreateOrderAction.php');
+    $this->assertFileDoesNotExist($this->applicationBase.'/app/Actions/CreateOrderActionAction.php');
+});
 
-        return $class;
-    }
+test('the suffix alone is refused', function () {
+    [$status, $output] = runGenerator('make:action', ['name' => 'Action']);
 
-    /**
-     * @return array<string, array{0: string, 1: string, 2: string, 3: class-string}>
-     */
-    public function defaults(): array
-    {
-        return [
-            'action' => ['make:action', 'app/Actions', 'Action', Action::class],
-            'task' => ['make:task', 'app/Tasks', 'Task', Task::class],
-            'service' => ['make:service', 'app/Services/Business', 'Service', Service::class],
-            'data' => ['make:data', 'app/Data', 'Data', Data::class],
-            'context' => ['make:context', 'app/Contexts', 'Context', Context::class],
-        ];
-    }
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('needs a name before its suffix', $output);
+});
 
-    /**
-     * @dataProvider defaults
-     *
-     * @param  class-string  $base
-     */
-    public function test_it_writes_the_default_destination_with_the_suffix(string $command, string $directory, string $suffix, string $base): void
-    {
-        $unique = 'Sample'.bin2hex(random_bytes(3));
-        [$status, $output] = $this->make($command, ['name' => $unique]);
-        $file = $directory.'/'.$unique.$suffix.'.php';
-        $namespace = 'App\\'.str_replace('/', '\\', substr($directory, 4));
+test('nested names become directories and namespaces', function () {
+    runGenerator('make:action', ['name' => 'Orders/Admin/CreateOrder']);
+    runGenerator('make:task', ['name' => 'Orders\\CalculateTotal']);
 
-        $this->assertSame(0, $status);
-        $this->assertStringContainsString('['.$file.'] created.', $output);
-        $this->assertStringContainsString('namespace '.$namespace.';', $this->contents($file));
-        $this->assertTrue(is_subclass_of($this->load($file, $namespace.'\\'.$unique.$suffix), $base));
-    }
+    $this->assertStringContainsString('namespace App\\Actions\\Orders\\Admin;', generated('app/Actions/Orders/Admin/CreateOrderAction.php'));
+    $this->assertStringContainsString('namespace App\\Tasks\\Orders;', generated('app/Tasks/Orders/CalculateTotalTask.php'));
+});
 
-    public function test_it_does_not_duplicate_the_suffix(): void
-    {
-        $this->make('make:action', ['name' => 'CreateOrderAction']);
+test('invalid names are refused', function () {
+    foreach (['Orders/1Create', 'Create-Order', ''] as $name) {
+        [$status, $output] = runGenerator('make:action', ['name' => $name]);
 
-        $this->assertFileExists($this->base.'/app/Actions/CreateOrderAction.php');
-        $this->assertFileDoesNotExist($this->base.'/app/Actions/CreateOrderActionAction.php');
-    }
-
-    public function test_the_suffix_alone_is_refused(): void
-    {
-        [$status, $output] = $this->make('make:action', ['name' => 'Action']);
-
-        $this->assertSame(1, $status);
-        $this->assertStringContainsString('needs a name before its suffix', $output);
-    }
-
-    public function test_nested_names_become_directories_and_namespaces(): void
-    {
-        $this->make('make:action', ['name' => 'Orders/Admin/CreateOrder']);
-        $this->make('make:task', ['name' => 'Orders\\CalculateTotal']);
-
-        $this->assertStringContainsString('namespace App\\Actions\\Orders\\Admin;', $this->contents('app/Actions/Orders/Admin/CreateOrderAction.php'));
-        $this->assertStringContainsString('namespace App\\Tasks\\Orders;', $this->contents('app/Tasks/Orders/CalculateTotalTask.php'));
-    }
-
-    public function test_invalid_names_are_refused(): void
-    {
-        foreach (['Orders/1Create', 'Create-Order', ''] as $name) {
-            [$status, $output] = $this->make('make:action', ['name' => $name]);
-
-            $this->assertSame(1, $status, $name);
-            $this->assertStringContainsString('is not a valid class name', $output);
-        }
-    }
-
-    public function test_a_custom_path_takes_its_namespace_from_composer_psr4(): void
-    {
-        $this->make('make:action', ['name' => 'CreateOrder', '--path' => 'modules/Orders/Actions']);
-        $this->make('make:service', ['name' => 'Money', '--path' => 'src/Shared/Services']);
-        $this->make('make:data', ['name' => 'Order', '--path' => $this->base.'/modules/Orders/Data/']);
-
-        $this->assertStringContainsString('namespace Modules\\Orders\\Actions;', $this->contents('modules/Orders/Actions/CreateOrderAction.php'));
-        $this->assertStringContainsString('namespace Domain\\Shared\\Services;', $this->contents('src/Shared/Services/MoneyService.php'));
-        $this->assertStringContainsString('namespace Modules\\Orders\\Data;', $this->contents('modules/Orders/Data/OrderData.php'));
-    }
-
-    public function test_the_application_namespace_is_not_hardcoded(): void
-    {
-        $this->composer(['Acme\\' => 'app/']);
-
-        $this->make('make:context', ['name' => 'Order']);
-
-        $this->assertStringContainsString('namespace Acme\\Contexts;', $this->contents('app/Contexts/OrderContext.php'));
-    }
-
-    public function test_the_longest_mapping_wins(): void
-    {
-        $this->composer(['App\\' => 'app/', 'Billing\\' => 'app/Billing']);
-
-        $this->make('make:service', ['name' => 'Stripe', '--path' => 'app/Billing/Services']);
-
-        $this->assertStringContainsString('namespace Billing\\Services;', $this->contents('app/Billing/Services/StripeService.php'));
-    }
-
-    public function test_an_unmapped_path_is_refused(): void
-    {
-        [$status, $output] = $this->make('make:action', ['name' => 'CreateOrder', '--path' => 'elsewhere/Actions']);
-
-        $this->assertSame(1, $status);
-        $this->assertStringContainsString('No autoload.psr-4 path of composer.json contains [elsewhere/Actions].', $output);
-        $this->assertDirectoryDoesNotExist($this->base.'/elsewhere');
-    }
-
-    public function test_an_ambiguous_mapping_is_refused(): void
-    {
-        $this->composer(['App\\' => 'app/', 'Other\\' => 'app']);
-
-        [$status, $output] = $this->make('make:action', ['name' => 'CreateOrder']);
-
-        $this->assertSame(1, $status);
-        $this->assertStringContainsString('is ambiguous', $output);
-        $this->assertStringContainsString('[App], [Other]', $output);
-    }
-
-    public function test_a_directory_that_is_not_a_namespace_is_refused(): void
-    {
-        [$status, $output] = $this->make('make:action', ['name' => 'CreateOrder', '--path' => 'modules/my-orders']);
-
-        $this->assertSame(1, $status);
+        $this->assertSame(1, $status, $name);
         $this->assertStringContainsString('is not a valid class name', $output);
     }
+});
 
-    public function test_an_existing_file_is_kept_without_force(): void
-    {
-        $this->make('make:action', ['name' => 'CreateOrder']);
-        file_put_contents($this->base.'/app/Actions/CreateOrderAction.php', 'custom');
+test('a custom path takes its namespace from composer psr4', function () {
+    runGenerator('make:action', ['name' => 'CreateOrder', '--path' => 'modules/Orders/Actions']);
+    runGenerator('make:service', ['name' => 'Money', '--path' => 'src/Shared/Services']);
+    runGenerator('make:data', ['name' => 'Order', '--path' => $this->applicationBase.'/modules/Orders/Data/']);
 
-        [$status, $output] = $this->make('make:action', ['name' => 'CreateOrder']);
+    $this->assertStringContainsString('namespace Modules\\Orders\\Actions;', generated('modules/Orders/Actions/CreateOrderAction.php'));
+    $this->assertStringContainsString('namespace Domain\\Shared\\Services;', generated('src/Shared/Services/MoneyService.php'));
+    $this->assertStringContainsString('namespace Modules\\Orders\\Data;', generated('modules/Orders/Data/OrderData.php'));
+});
 
-        $this->assertSame(1, $status);
-        $this->assertStringContainsString('[app/Actions/CreateOrderAction.php] already exists. Use --force to overwrite it.', $output);
-        $this->assertSame('custom', $this->contents('app/Actions/CreateOrderAction.php'));
+test('the application namespace is not hardcoded', function () {
+    writeComposer(['Acme\\' => 'app/']);
 
-        $this->assertSame(0, $this->make('make:action', ['name' => 'CreateOrder', '--force' => true])[0]);
-        $this->assertStringContainsString('class CreateOrderAction extends Action', $this->contents('app/Actions/CreateOrderAction.php'));
+    runGenerator('make:context', ['name' => 'Order']);
+
+    $this->assertStringContainsString('namespace Acme\\Contexts;', generated('app/Contexts/OrderContext.php'));
+});
+
+test('the longest mapping wins', function () {
+    writeComposer(['App\\' => 'app/', 'Billing\\' => 'app/Billing']);
+
+    runGenerator('make:service', ['name' => 'Stripe', '--path' => 'app/Billing/Services']);
+
+    $this->assertStringContainsString('namespace Billing\\Services;', generated('app/Billing/Services/StripeService.php'));
+});
+
+test('an unmapped path is refused', function () {
+    [$status, $output] = runGenerator('make:action', ['name' => 'CreateOrder', '--path' => 'elsewhere/Actions']);
+
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('No autoload.psr-4 path of composer.json contains [elsewhere/Actions].', $output);
+    $this->assertDirectoryDoesNotExist($this->applicationBase.'/elsewhere');
+});
+
+test('an ambiguous mapping is refused', function () {
+    writeComposer(['App\\' => 'app/', 'Other\\' => 'app']);
+
+    [$status, $output] = runGenerator('make:action', ['name' => 'CreateOrder']);
+
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('is ambiguous', $output);
+    $this->assertStringContainsString('[App], [Other]', $output);
+});
+
+test('a directory that is not a namespace is refused', function () {
+    [$status, $output] = runGenerator('make:action', ['name' => 'CreateOrder', '--path' => 'modules/my-orders']);
+
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('is not a valid class name', $output);
+});
+
+test('an existing file is kept without force', function () {
+    runGenerator('make:action', ['name' => 'CreateOrder']);
+    file_put_contents($this->applicationBase.'/app/Actions/CreateOrderAction.php', 'custom');
+
+    [$status, $output] = runGenerator('make:action', ['name' => 'CreateOrder']);
+
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('[app/Actions/CreateOrderAction.php] already exists. Use --force to overwrite it.', $output);
+    $this->assertSame('custom', generated('app/Actions/CreateOrderAction.php'));
+
+    $this->assertSame(0, runGenerator('make:action', ['name' => 'CreateOrder', '--force' => true])[0]);
+    $this->assertStringContainsString('class CreateOrderAction extends Action', generated('app/Actions/CreateOrderAction.php'));
+});
+
+test('default stubs have an empty handle method', function () {
+    runGenerator('make:action', ['name' => 'CreateOrder']);
+    runGenerator('make:task', ['name' => 'CalculateTotal']);
+
+    $this->assertStringContainsString('public function handle(): void', generated('app/Actions/CreateOrderAction.php'));
+    $this->assertStringContainsString('public function handle(): void', generated('app/Tasks/CalculateTotalTask.php'));
+});
+
+test('the pipeline stub is a regular task that works in a pipeline', function () {
+    runGenerator('make:task', ['name' => 'PassThroughPipeline', '--pipeline' => true]);
+    $file = 'app/Tasks/PassThroughPipelineTask.php';
+    $contents = generated($file);
+
+    $this->assertStringContainsString('use Closure;', $contents);
+    $this->assertStringContainsString('public function handle(mixed $payload, Closure $next): mixed', $contents);
+
+    $class = loadGenerated($file, 'App\\Tasks\\PassThroughPipelineTask');
+    $this->assertSame(Task::class, get_parent_class($class));
+
+    $result = (new \Illuminate\Pipeline\Pipeline($this->app))->send(['a'])->through([$class])->thenReturn();
+    $this->assertSame(['a'], $result);
+});
+
+test('data and context stubs', function () {
+    runGenerator('make:data', ['name' => 'User']);
+    runGenerator('make:context', ['name' => 'Order']);
+
+    $this->assertStringContainsString('public function __construct()', generated('app/Data/UserData.php'));
+    $this->assertStringNotContainsString('function', generated('app/Contexts/OrderContext.php'));
+});
+
+test('service categories choose their directory', function () {
+    runGenerator('make:service', ['name' => 'Pricing', '--business' => true]);
+    runGenerator('make:service', ['name' => 'Stripe', '--integration' => true]);
+    runGenerator('make:service', ['name' => 'Orders', '--boundary' => true]);
+    runGenerator('make:service', ['name' => 'Payments', '--boundary' => true, '--path' => 'modules/Payments']);
+
+    $this->assertStringContainsString('namespace App\\Services\\Business;', generated('app/Services/Business/PricingService.php'));
+    $this->assertStringContainsString('namespace App\\Services\\Integration;', generated('app/Services/Integration/StripeService.php'));
+    $this->assertStringContainsString('namespace App\\Services\\Boundary;', generated('app/Services/Boundary/OrdersService.php'));
+    $this->assertStringContainsString('namespace Modules\\Payments;', generated('modules/Payments/PaymentsService.php'));
+
+    foreach (['Business/PricingService', 'Integration/StripeService', 'Boundary/OrdersService'] as $file) {
+        $contents = generated('app/Services/'.$file.'.php');
+        $this->assertStringContainsString('extends Service', $contents);
+        $this->assertStringNotContainsString('function', $contents);
     }
+});
 
-    public function test_default_stubs_have_an_empty_handle_method(): void
-    {
-        $this->make('make:action', ['name' => 'CreateOrder']);
-        $this->make('make:task', ['name' => 'CalculateTotal']);
+test('service categories are mutually exclusive', function () {
+    [$status, $output] = runGenerator('make:service', ['name' => 'Pricing', '--business' => true, '--boundary' => true]);
 
-        $this->assertStringContainsString('public function handle(): void', $this->contents('app/Actions/CreateOrderAction.php'));
-        $this->assertStringContainsString('public function handle(): void', $this->contents('app/Tasks/CalculateTotalTask.php'));
-    }
+    $this->assertSame(1, $status);
+    $this->assertStringContainsString('Choose one of --business, --integration and --boundary.', $output);
+    $this->assertDirectoryDoesNotExist($this->applicationBase.'/app/Services');
+});
 
-    public function test_the_pipeline_stub_is_a_regular_task_that_works_in_a_pipeline(): void
-    {
-        $this->make('make:task', ['name' => 'PassThroughPipeline', '--pipeline' => true]);
-        $file = 'app/Tasks/PassThroughPipelineTask.php';
-        $contents = $this->contents($file);
+test('published stubs replace the package stubs', function () {
+    Artisan::call('vendor:publish', ['--tag' => 'architecture-stubs']);
 
-        $this->assertStringContainsString('use Closure;', $contents);
-        $this->assertStringContainsString('public function handle(mixed $payload, Closure $next): mixed', $contents);
+    $this->assertFileExists($this->applicationBase.'/stubs/architecture/action.stub');
 
-        $class = $this->load($file, 'App\\Tasks\\PassThroughPipelineTask');
-        $this->assertSame(Task::class, get_parent_class($class));
+    file_put_contents($this->applicationBase.'/stubs/architecture/action.stub', "<?php\n\nnamespace {{ namespace }};\n\n// Custom\nfinal class {{ class }} extends \\Pharaonic\\Laravel\\Architecture\\Action\n{\n}\n");
 
-        $result = (new \Illuminate\Pipeline\Pipeline($this->app))->send(['a'])->through([$class])->thenReturn();
-        $this->assertSame(['a'], $result);
-    }
+    runGenerator('make:action', ['name' => 'CreateOrder']);
+    runGenerator('make:task', ['name' => 'CalculateTotal']);
 
-    public function test_data_and_context_stubs(): void
-    {
-        $this->make('make:data', ['name' => 'User']);
-        $this->make('make:context', ['name' => 'Order']);
+    $this->assertStringContainsString('// Custom', generated('app/Actions/CreateOrderAction.php'));
+    $this->assertStringContainsString('final class CreateOrderAction', generated('app/Actions/CreateOrderAction.php'));
+    $this->assertStringNotContainsString('// Custom', generated('app/Tasks/CalculateTotalTask.php'));
+});
 
-        $this->assertStringContainsString('public function __construct()', $this->contents('app/Data/UserData.php'));
-        $this->assertStringNotContainsString('function', $this->contents('app/Contexts/OrderContext.php'));
-    }
+test('a partially published stub directory falls back to the package', function () {
+    mkdir($this->applicationBase.'/stubs/architecture', 0777, true);
 
-    public function test_service_categories_choose_their_directory(): void
-    {
-        $this->make('make:service', ['name' => 'Pricing', '--business' => true]);
-        $this->make('make:service', ['name' => 'Stripe', '--integration' => true]);
-        $this->make('make:service', ['name' => 'Orders', '--boundary' => true]);
-        $this->make('make:service', ['name' => 'Payments', '--boundary' => true, '--path' => 'modules/Payments']);
-
-        $this->assertStringContainsString('namespace App\\Services\\Business;', $this->contents('app/Services/Business/PricingService.php'));
-        $this->assertStringContainsString('namespace App\\Services\\Integration;', $this->contents('app/Services/Integration/StripeService.php'));
-        $this->assertStringContainsString('namespace App\\Services\\Boundary;', $this->contents('app/Services/Boundary/OrdersService.php'));
-        $this->assertStringContainsString('namespace Modules\\Payments;', $this->contents('modules/Payments/PaymentsService.php'));
-
-        foreach (['Business/PricingService', 'Integration/StripeService', 'Boundary/OrdersService'] as $file) {
-            $contents = $this->contents('app/Services/'.$file.'.php');
-            $this->assertStringContainsString('extends Service', $contents);
-            $this->assertStringNotContainsString('function', $contents);
-        }
-    }
-
-    public function test_service_categories_are_mutually_exclusive(): void
-    {
-        [$status, $output] = $this->make('make:service', ['name' => 'Pricing', '--business' => true, '--boundary' => true]);
-
-        $this->assertSame(1, $status);
-        $this->assertStringContainsString('Choose one of --business, --integration and --boundary.', $output);
-        $this->assertDirectoryDoesNotExist($this->base.'/app/Services');
-    }
-
-    public function test_published_stubs_replace_the_package_stubs(): void
-    {
-        Artisan::call('vendor:publish', ['--tag' => 'architecture-stubs']);
-
-        $this->assertFileExists($this->base.'/stubs/architecture/action.stub');
-
-        file_put_contents($this->base.'/stubs/architecture/action.stub', "<?php\n\nnamespace {{ namespace }};\n\n// Custom\nfinal class {{ class }} extends \\Pharaonic\\Laravel\\Architecture\\Action\n{\n}\n");
-
-        $this->make('make:action', ['name' => 'CreateOrder']);
-        $this->make('make:task', ['name' => 'CalculateTotal']);
-
-        $this->assertStringContainsString('// Custom', $this->contents('app/Actions/CreateOrderAction.php'));
-        $this->assertStringContainsString('final class CreateOrderAction', $this->contents('app/Actions/CreateOrderAction.php'));
-        $this->assertStringNotContainsString('// Custom', $this->contents('app/Tasks/CalculateTotalTask.php'));
-    }
-
-    public function test_a_partially_published_stub_directory_falls_back_to_the_package(): void
-    {
-        mkdir($this->base.'/stubs/architecture', 0777, true);
-
-        $this->assertSame(0, $this->make('make:data', ['name' => 'User'])[0]);
-        $this->assertStringContainsString('extends Data', $this->contents('app/Data/UserData.php'));
-    }
-}
+    $this->assertSame(0, runGenerator('make:data', ['name' => 'User'])[0]);
+    $this->assertStringContainsString('extends Data', generated('app/Data/UserData.php'));
+});
