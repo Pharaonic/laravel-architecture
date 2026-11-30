@@ -11,9 +11,9 @@ abstract class TestCase extends Orchestra
 {
     /**
      * A copy of the Testbench skeleton the application runs on, for tests that write files.
-     * Set it in beforeEach(), then call refreshApplication().
+     * Set it in beforeEach(), then call refreshApplication(); reset it in afterEach().
      */
-    public ?string $applicationBase = null;
+    public static ?string $applicationBase = null;
 
     /**
      * @param  \Illuminate\Foundation\Application  $app
@@ -26,8 +26,19 @@ abstract class TestCase extends Orchestra
         ];
     }
 
+    /**
+     * The base path on Testbench 6.22 and later.
+     */
+    public static function applicationBasePath()
+    {
+        return static::$applicationBase ?? parent::applicationBasePath();
+    }
+
+    /**
+     * The base path on older Testbench releases.
+     */
     protected function getBasePath()
     {
-        return $this->applicationBase ?? parent::getBasePath();
+        return static::$applicationBase ?? parent::getBasePath();
     }
 }
