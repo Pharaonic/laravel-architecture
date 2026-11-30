@@ -21,10 +21,7 @@ abstract class Action
      */
     public static function make(array $parameters = []): static
     {
-        $instance = Container::getInstance()->make(static::class, $parameters);
-        assert($instance instanceof static);
-
-        return $instance;
+        return Container::getInstance()->make(static::class, $parameters);
     }
 
     /**
@@ -48,9 +45,6 @@ abstract class Action
      */
     protected function tasks(mixed $payload, array $tasks): mixed
     {
-        $pipeline = Container::getInstance()->make(Pipeline::class);
-        assert($pipeline instanceof Pipeline);
-
-        return $pipeline->send($payload)->through($tasks)->thenReturn();
+        return Container::getInstance()->make(Pipeline::class)->send($payload)->through($tasks)->thenReturn();
     }
 }
