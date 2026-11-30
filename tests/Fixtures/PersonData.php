@@ -12,6 +12,5 @@ class PersonData extends Data
         public string $name,
         public AddressData $address,
         public ?AddressData $billing = null,
-    ) {
-    }
+    ) {}
 }

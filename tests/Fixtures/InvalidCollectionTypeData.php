@@ -12,6 +12,5 @@ class InvalidCollectionTypeData extends Data
     public function __construct(
         #[DataCollection(ItemData::class)]
         public string $items,
-    ) {
-    }
+    ) {}
 }

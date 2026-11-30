@@ -13,6 +13,5 @@ class DuplicateMapData extends Data
         #[MapName('b')]
         public string $a,
         public string $b,
-    ) {
-    }
+    ) {}
 }

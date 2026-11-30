@@ -9,9 +9,7 @@ use Pharaonic\Laravel\Architecture\Task;
 
 class StepTask extends Task
 {
-    public function __construct(public string $step = 'step')
-    {
-    }
+    public function __construct(public string $step = 'step') {}
 
     public function handle(mixed $payload, Closure $next, string ...$parameters): mixed
     {

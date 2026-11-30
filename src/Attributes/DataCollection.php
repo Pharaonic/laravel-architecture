@@ -15,7 +15,5 @@ final class DataCollection
     /**
      * @param  class-string<\Pharaonic\Laravel\Architecture\Data>  $class
      */
-    public function __construct(public string $class)
-    {
-    }
+    public function __construct(public string $class) {}
 }

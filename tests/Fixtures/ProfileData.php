@@ -13,6 +13,5 @@ class ProfileData extends Data
         public bool $active,
         public ?AddressData $address = null,
         public ?string $password = null,
-    ) {
-    }
+    ) {}
 }

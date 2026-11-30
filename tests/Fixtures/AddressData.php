@@ -11,6 +11,5 @@ class AddressData extends Data
     public function __construct(
         public string $city,
         public ?string $street = null,
-    ) {
-    }
+    ) {}
 }

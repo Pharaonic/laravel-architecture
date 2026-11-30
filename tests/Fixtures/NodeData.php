@@ -11,6 +11,5 @@ class NodeData extends Data
     public function __construct(
         public string $name,
         public ?self $child = null,
-    ) {
-    }
+    ) {}
 }

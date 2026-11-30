@@ -8,7 +8,5 @@ use Pharaonic\Laravel\Architecture\Data;
 
 class MixedData extends Data
 {
-    public function __construct(public mixed $value = null)
-    {
-    }
+    public function __construct(public mixed $value = null) {}
 }

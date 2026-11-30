@@ -12,6 +12,5 @@ class UserData extends Data
         public string $name,
         public string $email,
         public bool $active = true,
-    ) {
-    }
+    ) {}
 }

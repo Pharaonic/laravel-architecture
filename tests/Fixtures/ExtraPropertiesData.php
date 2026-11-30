@@ -16,9 +16,7 @@ class ExtraPropertiesData extends Data
 
     protected string $internal = 'internal';
 
-    public function __construct(public string $name, protected string $secret = 'secret')
-    {
-    }
+    public function __construct(public string $name, protected string $secret = 'secret') {}
 
     public function secret(): string
     {

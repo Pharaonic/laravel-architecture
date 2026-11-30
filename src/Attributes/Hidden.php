@@ -11,6 +11,4 @@ use Attribute;
  * It does not affect hydration, property access or with().
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
-final class Hidden
-{
-}
+final class Hidden {}

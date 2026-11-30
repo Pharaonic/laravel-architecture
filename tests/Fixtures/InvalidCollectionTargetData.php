@@ -15,6 +15,5 @@ class InvalidCollectionTargetData extends Data
     public function __construct(
         #[DataCollection(\stdClass::class)]
         public array $items,
-    ) {
-    }
+    ) {}
 }
