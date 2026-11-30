@@ -27,6 +27,7 @@ use Pharaonic\Laravel\Architecture\Tests\Fixtures\NonPromotedData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\NullableData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\OrderData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\PersonData;
+use Pharaonic\Laravel\Architecture\Tests\Fixtures\PrivateData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\ReadonlyData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\UnionData;
 use Pharaonic\Laravel\Architecture\Tests\Fixtures\UnreadableData;
@@ -352,6 +353,15 @@ final class DataTest extends TestCase
         $this->assertSame(1.5, $updated->score);
         $this->assertSame($account->address, $updated->address);
         $this->assertSame('custom', (new ExtraPropertiesData('a', 'custom'))->with(['name' => 'b'])->secret());
+    }
+
+    public function test_with_keeps_private_promoted_properties(): void
+    {
+        $updated = (new PrivateData('a', 'secret'))->with(['name' => 'b']);
+
+        $this->assertSame('b', $updated->name);
+        $this->assertSame('secret', $updated->token());
+        $this->assertSame(['name' => 'b'], $updated->toArray());
     }
 
     public function test_with_applies_hydration_rules(): void
