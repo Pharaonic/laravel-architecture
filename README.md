@@ -50,12 +50,14 @@ class OrderController extends Controller
 {
     public function store(Request $request, CreateOrderAction $createOrder)
     {
-        $data = OrderData::fromArray($request->validate([
+        $request->validate([
             'product' => 'required|string',
             'quantity' => 'required|integer|min:1',
-        ]));
+        ]);
 
-        return redirect()->route('orders.show', $createOrder($data));
+        $order = $createOrder(OrderData::fromRequest($request));
+
+        return redirect()->route('orders.show', $order);
     }
 }
 ```
