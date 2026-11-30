@@ -19,13 +19,13 @@ breadcrumbs:
 card:
   topic: architecture
   icon: grid
-  tags: architecture actions tasks services dto data-transfer-object pipeline context generators clean-code
+  tags: architecture actions tasks services dto data-transfer-object pipeline context generators clean-code ai-ready laravel-boost
   description: A lightweight application architecture for Laravel with Actions, Tasks, Services, typed Data objects and Contexts, plus their Artisan generators, built on the container and pipeline Laravel already ships.
 
 seo:
   title: "{package.fullName} - Actions, Tasks, Services and DTOs"
   description: "{package.name} is a Laravel package for structuring applications with Actions, Tasks, Services, typed Data objects and Contexts, with Artisan generators. {package.downloadsShort}+ downloads, {package.license} licensed."
-  keywords: laravel architecture, laravel actions, laravel tasks, laravel services, laravel dto, data transfer object, laravel pipeline, make:action, make:service
+  keywords: laravel architecture, laravel actions, laravel tasks, laravel services, laravel dto, data transfer object, laravel pipeline, make:action, make:service, laravel boost, ai ready
   author: Pharaonic
   images:
     - "{package.cover}"

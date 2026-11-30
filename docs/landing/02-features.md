@@ -16,11 +16,11 @@ items:
     text: Business, Integration and Boundary services share one `Service` class and differ only by convention.
   - icon: document
     title: Typed Data Objects
-    text: "`fromArray()`, `fromRequest()` and `fromModel()` hydrate through the constructor with strict types."
-  - icon: code-brackets
-    title: Mapping and Collections
-    text: "`#[MapName]`, `#[Hidden]` and `#[DataCollection]` shape input, output and nested lists."
+    text: "`fromArray()`, `fromRequest()` and `fromModel()` with strict types, plus `#[MapName]`, `#[Hidden]` and `#[DataCollection]`."
   - icon: terminal
     title: Generators
     text: "`make:action`, `make:task --pipeline`, `make:service --integration` and more, with custom PSR-4 paths."
+  - icon: bot
+    title: AI Ready
+    text: "Ships a Laravel Boost guideline and an `architecture-development` skill, so `php artisan boost:install` teaches Claude Code, Cursor, Codex or Copilot the whole API."
 ---

@@ -12,6 +12,7 @@
   - [Contexts](#contexts)
 - Tooling
   - [Generators](#generators)
+  - [AI Ready](#ai-ready)
 - API Reference
   - [Classes and Commands](#api-reference)
 - Examples
