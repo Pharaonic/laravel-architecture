@@ -92,7 +92,8 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
      */
     public static function fromRequest(Request $request): static
     {
-        $input = $request instanceof FormRequest ? $request->validated() : $request->all();
+        // validated() takes an optional key from Laravel 9 on, so it is typed as mixed there.
+        $input = $request instanceof FormRequest ? (array) $request->validated() : $request->all();
 
         return static::fromArray($input);
     }
