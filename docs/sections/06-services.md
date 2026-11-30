@@ -26,7 +26,7 @@ $pricing = PricingService::make();
 $pricing->withTax($pricing->price(['price' => 50.0, 'quantity' => 2]), 0.14); // 114.0
 ```
 
-An Integration service wraps one external system. This one talks to Stripe's HTTP API with Guzzle, which Laravel 12 applications install by default.
+An Integration service wraps one external system. This one talks to Stripe's HTTP API with Guzzle, which Laravel 13 applications install by default.
 
 ```php title="app/Services/Integration/StripeGatewayService.php"
 namespace App\Services\Integration;
