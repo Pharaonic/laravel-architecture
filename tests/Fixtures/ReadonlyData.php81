@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Architecture\Tests\Fixtures;
+
+use Pharaonic\Laravel\Architecture\Data;
+
+class ReadonlyData extends Data
+{
+    public function __construct(
+        public readonly string $name,
+        public readonly int $age = 0,
+    ) {
+    }
+}
