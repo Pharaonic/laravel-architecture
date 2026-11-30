@@ -1,0 +1,73 @@
+<p align="center"><a href="https://pharaonic.dev/packages/laravel/architecture" target="_blank"><img src="https://raw.githubusercontent.com/Pharaonic/laravel-architecture/develop/docs/cover.webp"></a></p>
+
+<p align="center">
+  <a href="https://php.net" target="_blank"><img src="https://img.shields.io/static/v1?label=PHP&message=8.0&color=blue&style=flat-square" alt="PHP Version : 8.0"></a>
+  <a href="https://laravel.com" target="_blank"><img src="https://img.shields.io/static/v1?label=Laravel&message=6.x&color=F05340&style=flat-square" alt="Laravel Version : 6.x"></a>
+  <img src="https://img.shields.io/static/v1?label=License&message=MIT&color=brightgreen&style=flat-square" alt="License">
+  <img src="https://github.com/Pharaonic/laravel-architecture/actions/workflows/build.yml/badge.svg?branch=6.x" alt="Build">
+  <br>
+  <a href="https://packagist.org/packages/Pharaonic/laravel-architecture" target="_blank"><img src="https://img.shields.io/static/v1?label=Packagist&message=pharaonic/laravel-architecture&color=blue&logo=packagist&logoColor=white" alt="Source"></a>
+  <a href="https://packagist.org/packages/pharaonic/laravel-architecture" target="_blank"><img src="https://poser.pugx.org/pharaonic/laravel-architecture/v" alt="Packagist Version"></a>
+  <a href="https://packagist.org/packages/pharaonic/laravel-architecture" target="_blank"><img src="https://poser.pugx.org/pharaonic/laravel-architecture/downloads" alt="Packagist Downloads"></a>
+</p>
+
+<h3 align="center">A lightweight architecture for Laravel applications: Actions, Tasks, Services, Data objects and Contexts, built on native Laravel.</h3>
+<br>
+
+## Installation
+
+```bash
+composer require pharaonic/laravel-architecture
+```
+
+The service provider is registered automatically. There is no configuration.
+
+## Usage
+
+```bash
+php artisan make:action CreateOrder
+php artisan make:data Order
+```
+
+```php
+use Pharaonic\Laravel\Architecture\Action;
+use Pharaonic\Laravel\Architecture\Data;
+
+class OrderData extends Data
+{
+    public function __construct(public string $product, public int $quantity = 1) {}
+}
+
+class CreateOrderAction extends Action
+{
+    public function handle(OrderData $data): Order
+    {
+        return Order::create(['product' => $data->product, 'quantity' => $data->quantity]);
+    }
+}
+
+class OrderController extends Controller
+{
+    public function store(Request $request, CreateOrderAction $createOrder)
+    {
+        $data = OrderData::fromArray($request->validate([
+            'product' => 'required|string',
+            'quantity' => 'required|integer|min:1',
+        ]));
+
+        return redirect()->route('orders.show', $createOrder($data));
+    }
+}
+```
+
+## Documentation
+
+Full documentation: [Laravel Architecture Documentation](https://pharaonic.dev/packages/laravel/architecture).
+
+## Support & Security
+
+See [SUPPORT.md](SUPPORT.md) and [SECURITY.md](SECURITY.md). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
