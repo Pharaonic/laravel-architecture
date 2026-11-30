@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 9.0.0 - Unreleased
+
+`9.x` supports Laravel 9 on PHP 8.0, 8.1 and 8.2.
+
+### Compatibility
+
+- Laravel 9.33+ on PHP 8.0, 8.1 and 8.2: 9.33 is the first Laravel 9 release that requires a Carbon release working on PHP 8.2.
+- The same API, generators and behavior as 8.0.0.
+
 ## 8.0.0 - Unreleased
 
 `8.x` supports Laravel 8 on PHP 8.0 and 8.1.
