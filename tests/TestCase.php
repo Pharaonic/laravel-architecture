@@ -35,10 +35,15 @@ abstract class TestCase extends Orchestra
     }
 
     /**
-     * The base path on older Testbench releases.
+     * The base path when Testbench asks for it through the instance method,
+     * which older releases only have and Testbench 10.0 still calls.
      */
     protected function getBasePath()
     {
-        return static::$applicationBase ?? parent::getBasePath();
+        if (static::$applicationBase !== null) {
+            return static::$applicationBase;
+        }
+
+        return method_exists(Orchestra::class, 'applicationBasePath') ? parent::applicationBasePath() : parent::getBasePath();
     }
 }
