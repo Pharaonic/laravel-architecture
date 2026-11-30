@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 10.0.0 - Unreleased
+## 10.0.0 - 2026-11-30
 
 `10.x` supports Laravel 10 on PHP 8.1, 8.2 and 8.3.
 
@@ -15,7 +15,7 @@ All notable changes to this project are documented here.
 
 - AI ready: Laravel Boost resources, a guideline (`resources/boost/guidelines/core.blade.php`) and an `architecture-development` skill, installed with `php artisan boost:install`.
 
-## 9.0.0 - Unreleased
+## 9.0.0 - 2026-11-30
 
 `9.x` supports Laravel 9 on PHP 8.0, 8.1 and 8.2.
 
@@ -24,7 +24,7 @@ All notable changes to this project are documented here.
 - Laravel 9.33+ on PHP 8.0, 8.1 and 8.2: 9.33 is the first Laravel 9 release that requires a Carbon release working on PHP 8.2.
 - The same API, generators and behavior as 8.0.0.
 
-## 8.0.0 - Unreleased
+## 8.0.0 - 2026-11-30
 
 `8.x` supports Laravel 8 on PHP 8.0 and 8.1.
 
@@ -33,7 +33,7 @@ All notable changes to this project are documented here.
 - Laravel 8.75+ on PHP 8.0 and 8.1.
 - The same API, generators and behavior as 7.0.0.
 
-## 7.0.0 - Unreleased
+## 7.0.0 - 2026-11-30
 
 `7.x` supports Laravel 7 on PHP 8.0.
 
@@ -43,7 +43,7 @@ All notable changes to this project are documented here.
 - The same API, generators and behavior as 6.0.0.
 - The test suite runs on Pest.
 
-## 6.0.0 - Unreleased
+## 6.0.0 - 2026-11-30
 
 ### Added
 
