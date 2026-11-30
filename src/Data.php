@@ -218,9 +218,7 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
      */
     private function current(array $field): mixed
     {
-        $property = $field['property'];
-
-        if ($property === null) {
+        if ($field['property'] === null) {
             throw new LogicException(sprintf(
                 '[%s] cannot be copied with with(): its constructor parameter [%s] has no property of the same name.',
                 static::class,
@@ -228,9 +226,12 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
             ));
         }
 
-        $property->setAccessible(true);
+        // Bound to the object's own class, so protected and private properties are read
+        // without ReflectionProperty::setAccessible(), deprecated as of PHP 8.5.
+        // Uninitialized typed properties are not part of get_object_vars().
+        $values = (fn (): array => get_object_vars($this))->call($this);
 
-        if (! $property->isInitialized($this)) {
+        if (! array_key_exists($field['name'], $values)) {
             throw new LogicException(sprintf(
                 '[%s] cannot be copied with with(): its property [%s] is not initialized.',
                 static::class,
@@ -238,7 +239,7 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
             ));
         }
 
-        return $property->getValue($this);
+        return $values[$field['name']];
     }
 
     /**
