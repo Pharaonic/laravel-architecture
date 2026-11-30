@@ -11,7 +11,5 @@ class UnionData extends Data
     /**
      * @param  AddressData|ItemData|array<string, mixed>  $value
      */
-    public function __construct(public AddressData|ItemData|array $value)
-    {
-    }
+    public function __construct(public AddressData|ItemData|array $value) {}
 }

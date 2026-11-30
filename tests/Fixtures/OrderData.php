@@ -19,6 +19,5 @@ class OrderData extends Data
         public array $items,
         #[DataCollection(ItemData::class)]
         public ?Collection $extras = null,
-    ) {
-    }
+    ) {}
 }

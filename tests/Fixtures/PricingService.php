@@ -8,9 +8,7 @@ use Pharaonic\Laravel\Architecture\Service;
 
 class PricingService extends Service
 {
-    public function __construct(public Greeter $greeter, public float $rate = 1.0)
-    {
-    }
+    public function __construct(public Greeter $greeter, public float $rate = 1.0) {}
 
     public function price(float $amount): float
     {

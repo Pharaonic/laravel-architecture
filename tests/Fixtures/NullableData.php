@@ -8,7 +8,5 @@ use Pharaonic\Laravel\Architecture\Data;
 
 class NullableData extends Data
 {
-    public function __construct(public ?string $nickname)
-    {
-    }
+    public function __construct(public ?string $nickname) {}
 }

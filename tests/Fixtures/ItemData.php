@@ -11,6 +11,5 @@ class ItemData extends Data
     public function __construct(
         public string $sku,
         public int $quantity = 1,
-    ) {
-    }
+    ) {}
 }

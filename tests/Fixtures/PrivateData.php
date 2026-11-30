@@ -8,9 +8,7 @@ use Pharaonic\Laravel\Architecture\Data;
 
 class PrivateData extends Data
 {
-    public function __construct(public string $name, private string $token)
-    {
-    }
+    public function __construct(public string $name, private string $token) {}
 
     public function token(): string
     {

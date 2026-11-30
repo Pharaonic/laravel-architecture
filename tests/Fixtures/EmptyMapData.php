@@ -9,7 +9,5 @@ use Pharaonic\Laravel\Architecture\Data;
 
 class EmptyMapData extends Data
 {
-    public function __construct(#[MapName('')] public string $name)
-    {
-    }
+    public function __construct(#[MapName('')] public string $name) {}
 }

@@ -17,6 +17,5 @@ class AccountData extends Data
         public string $password,
         public float $score = 0.0,
         public ?AddressData $address = null,
-    ) {
-    }
+    ) {}
 }

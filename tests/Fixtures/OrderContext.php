@@ -15,7 +15,5 @@ class OrderContext extends Context
 
     public float $total = 0;
 
-    public function __construct(public string $customer)
-    {
-    }
+    public function __construct(public string $customer) {}
 }
