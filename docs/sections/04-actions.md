@@ -9,7 +9,7 @@ Extend `Action` and add a public `handle()` method. The base class declares no `
 ```php title="app/Actions/CancelOrderAction.php"
 namespace App\Actions;
 
-use App\Order;
+use App\Models\Order;
 use App\Services\Integration\StripeGatewayService;
 use Illuminate\Support\Facades\DB;
 use Pharaonic\Laravel\Architecture\Action;
@@ -77,7 +77,7 @@ An Action can send a payload through a list of Tasks with the protected `tasks()
 namespace App\Actions;
 
 use App\Contexts\OrderContext;
-use App\Order;
+use App\Models\Order;
 use App\Tasks\CalculateTotalTask;
 use App\Tasks\CreateOrderTask;
 use App\Tasks\ReserveStockTask;

@@ -65,7 +65,7 @@ The request validates the input, the Data objects type it, and the Action does t
   namespace App\Actions;
 
   use App\Data\OrderData;
-  use App\Order;
+  use App\Models\Order;
   use Illuminate\Support\Facades\DB;
   use Pharaonic\Laravel\Architecture\Action;
 
@@ -139,7 +139,7 @@ Add a step to the order pipeline from [Contexts](#contexts) without touching the
   namespace App\Actions;
 
   use App\Contexts\OrderContext;
-  use App\Order;
+  use App\Models\Order;
   use App\Tasks\ApplyCouponTask;
   use App\Tasks\CalculateTotalTask;
   use App\Tasks\CreateOrderTask;
@@ -200,7 +200,7 @@ Jobs stay thin: they hold the input and call the Action.
   ```php title="app/Actions/SendInvoiceAction.php"
   namespace App\Actions;
 
-  use App\Order;
+  use App\Models\Order;
   use Illuminate\Support\Facades\Mail;
   use Pharaonic\Laravel\Architecture\Action;
 
@@ -223,7 +223,7 @@ Jobs stay thin: they hold the input and call the Action.
   namespace App\Jobs;
 
   use App\Actions\SendInvoiceAction;
-  use App\Order;
+  use App\Models\Order;
   use Illuminate\Bus\Queueable;
   use Illuminate\Contracts\Queue\ShouldQueue;
   use Illuminate\Queue\SerializesModels;
@@ -272,7 +272,7 @@ Other modules reach billing through `BillingService` only. Behind it, an Action 
   namespace Modules\Billing\Actions;
 
   use App\Services\Integration\StripeGatewayService;
-  use App\User;
+  use App\Models\User;
   use Pharaonic\Laravel\Architecture\Action;
 
   class ChargeCustomerAction extends Action
@@ -303,7 +303,7 @@ Both commands need `"Modules\\": "modules/"` in the `autoload.psr-4` section of 
 namespace Tests\Feature;
 
 use App\Services\Integration\StripeGatewayService;
-use App\User;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Billing\Services\BillingService;
 use Tests\TestCase;
@@ -314,7 +314,7 @@ class BillingTest extends TestCase
 
     public function test_it_charges_the_customer_through_stripe()
     {
-        $user = factory(User::class)->create(['stripe_id' => 'cus_123']);
+        $user = User::factory()->create(['stripe_id' => 'cus_123']);
 
         $this->mock(StripeGatewayService::class, function ($mock) {
             $mock->shouldReceive('charge')->once()->with('cus_123', 5000)->andReturn('ch_123');

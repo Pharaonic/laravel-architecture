@@ -21,7 +21,7 @@ class OrderData extends Data
 namespace App\Actions;
 
 use App\Data\OrderData;
-use App\Order;
+use App\Models\Order;
 use Pharaonic\Laravel\Architecture\Action;
 
 class CreateOrderAction extends Action
