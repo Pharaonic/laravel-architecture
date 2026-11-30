@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 7.0.0 - Unreleased
+## 7.0.0 - 2026-11-30
 
 `7.x` supports Laravel 7 on PHP 8.0.
 
@@ -12,7 +12,7 @@ All notable changes to this project are documented here.
 - The same API, generators and behavior as 6.0.0.
 - The test suite runs on Pest.
 
-## 6.0.0 - Unreleased
+## 6.0.0 - 2026-11-30
 
 ### Added
 
