@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ namespace }};
+
+use Pharaonic\Laravel\Architecture\Data;
+
+class {{ class }} extends Data
+{
+    public function __construct()
+    {
+        //
+    }
+}

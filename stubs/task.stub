@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ namespace }};
+
+use Pharaonic\Laravel\Architecture\Task;
+
+class {{ class }} extends Task
+{
+    public function handle(): void
+    {
+        //
+    }
+}

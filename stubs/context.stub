@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ namespace }};
+
+use Pharaonic\Laravel\Architecture\Context;
+
+class {{ class }} extends Context
+{
+    //
+}

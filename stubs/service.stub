@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ namespace }};
+
+use Pharaonic\Laravel\Architecture\Service;
+
+class {{ class }} extends Service
+{
+    //
+}

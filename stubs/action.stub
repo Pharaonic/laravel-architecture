@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ namespace }};
+
+use Pharaonic\Laravel\Architecture\Action;
+
+class {{ class }} extends Action
+{
+    public function handle(): void
+    {
+        //
+    }
+}
