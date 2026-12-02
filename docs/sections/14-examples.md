@@ -2,7 +2,7 @@
 
 ### 1. Controller, FormRequest, Data and Action
 
-The request validates the input, the Data objects type it, and the Action does the work.
+The request validates the input, the controller casts it to the declared types, the Data objects type it, and the Action does the work. A JSON client sends numbers as numbers, so `OrderData::fromRequest($request)` is enough there.
 
 - ===Request
 
@@ -99,7 +99,18 @@ The request validates the input, the Data objects type it, and the Action does t
   {
       public function store(StoreOrderRequest $request, CreateOrderAction $createOrder)
       {
-          $order = $createOrder(OrderData::fromRequest($request), $request->user()->id);
+          $validated = $request->validated();
+
+          // Form input arrives as strings: cast it to the declared types.
+          $data = OrderData::fromArray([
+              'items' => array_map(fn (array $item) => [
+                  'sku' => $item['sku'],
+                  'quantity' => (int) $item['quantity'],
+              ], $validated['items']),
+              'coupon' => $validated['coupon'] ?? null,
+          ]);
+
+          $order = $createOrder($data, $request->user()->id);
 
           return redirect()->route('orders.show', $order);
       }
