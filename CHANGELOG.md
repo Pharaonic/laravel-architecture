@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## 8.0.1 - Unreleased
+
+### Fixed
+
+- `Data::fromRequest()` reads a FormRequest's validated input as an array, the same way on every line.
+- The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
+
+### Changed
+
+- The generator stubs start with `declare(strict_types=1);`. Existing classes and published stubs are not changed.
+
+### Added
+
+- An upgrade guide at the end of the documentation.
+
 ## 8.0.0 - 2026-11-30
 
 `8.x` supports Laravel 8 on PHP 8.0 and 8.1.
