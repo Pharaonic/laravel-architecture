@@ -10,7 +10,7 @@
 Architecture gives a Laravel application five small building blocks: Actions for use cases, Tasks for reusable steps, Services for business, integration and module-boundary capabilities, Data objects for typed input and output, and Contexts for state shared during one operation. Each one is a plain abstract class built on what Laravel already ships: the service container, the pipeline, FormRequest validation and Eloquent serialization. Nothing intercepts your calls, wraps your results or enforces rules at runtime.
 
 :::success AI Ready
-Architecture ships Laravel Boost resources: a guideline loaded in every session and an architecture-development skill loaded when your agent writes a use case, step, service, DTO or context. Run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI use the package correctly. See [AI Ready](#ai-ready).
+Architecture ships Laravel Boost resources: a guideline loaded in every session, which Boost 1.8 installs on Laravel 10.49+, and an architecture-development skill for Boost 2, which needs Laravel 11. Run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI use the package correctly. See [AI Ready](#ai-ready).
 :::
 
 :::features
