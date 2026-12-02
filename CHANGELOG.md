@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 9.0.1 - Unreleased
+
+### Fixed
+
+- The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
+
+### Changed
+
+- The generator stubs start with `declare(strict_types=1);`. Existing classes and published stubs are not changed.
+
+### Added
+
+- An upgrade guide at the end of the documentation.
+
 ## 9.0.0 - 2026-11-30
 
 `9.x` supports Laravel 9 on PHP 8.0, 8.1 and 8.2.
