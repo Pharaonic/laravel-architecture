@@ -229,6 +229,27 @@ final class GeneratorCommandsTest extends TestCase
         $this->assertStringContainsString('public function handle(): void', $this->contents('app/Tasks/CalculateTotalTask.php'));
     }
 
+    public function test_every_stub_declares_strict_types(): void
+    {
+        $this->make('make:action', ['name' => 'CreateOrder']);
+        $this->make('make:task', ['name' => 'CalculateTotal']);
+        $this->make('make:task', ['name' => 'ApplyCoupon', '--pipeline' => true]);
+        $this->make('make:service', ['name' => 'Pricing']);
+        $this->make('make:data', ['name' => 'User']);
+        $this->make('make:context', ['name' => 'Order']);
+
+        foreach ([
+            'app/Actions/CreateOrderAction.php',
+            'app/Tasks/CalculateTotalTask.php',
+            'app/Tasks/ApplyCouponTask.php',
+            'app/Services/Business/PricingService.php',
+            'app/Data/UserData.php',
+            'app/Contexts/OrderContext.php',
+        ] as $file) {
+            $this->assertStringStartsWith("<?php\n\ndeclare(strict_types=1);\n\nnamespace ", $this->contents($file), $file);
+        }
+    }
+
     public function test_the_pipeline_stub_is_a_regular_task_that_works_in_a_pipeline(): void
     {
         $this->make('make:task', ['name' => 'PassThroughPipeline', '--pipeline' => true]);
