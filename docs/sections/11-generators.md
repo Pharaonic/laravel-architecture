@@ -11,6 +11,8 @@ Five Artisan commands write a new class from a stub.
 | `make:data` | `app/Data` | `Data` | extends `Data`, with an empty constructor |
 | `make:context` | `app/Contexts` | `Context` | extends `Context`, empty body |
 
+Every generated class starts with `declare(strict_types=1);`, so the values it passes and receives are never coerced, like the Data hydration itself.
+
 ### Names
 
 ```bash title="Terminal" no-line-numbers
@@ -71,7 +73,7 @@ Publish the stubs to change what every generated class looks like:
 php artisan vendor:publish --tag=architecture-stubs
 ```
 
-The files are copied to `stubs/architecture`: `action.stub`, `task.stub`, `task.pipeline.stub`, `service.stub`, `data.stub` and `context.stub`. Each one uses the `{{ namespace }}` and `{{ class }}` tokens. A stub you delete falls back to the package's version. The `pharaonic`, `laravel-architecture` and `pharaonic-stubs` tags publish the same files.
+The files are copied to `stubs/architecture`: `action.stub`, `task.stub`, `task.pipeline.stub`, `service.stub`, `data.stub` and `context.stub`. Each one uses the `{{ namespace }}` and `{{ class }}` tokens, and the package's stubs start with `declare(strict_types=1);`. A stub you delete falls back to the package's version. The `pharaonic`, `laravel-architecture` and `pharaonic-stubs` tags publish the same files.
 
 :::info Command names
 Laravel itself has no `make:action`, `make:task`, `make:service`, `make:data` or `make:context`. If another package registers one of these names after this package, Artisan uses the one registered last.
