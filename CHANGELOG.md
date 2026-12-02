@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## 10.0.1 - Unreleased
+
+### Fixed
+
+- The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
+- AI ready: the docs and the Boost guideline say which Boost release installs what. On Laravel 10, Boost 1.8 (Laravel 10.49+) installs the guideline only; the `architecture-development` skill needs Boost 2 (Laravel 11+). The skill covers casting form input and the strict-typed stubs.
+
+### Changed
+
+- The generator stubs start with `declare(strict_types=1);`. Existing classes and published stubs are not changed.
+
+### Added
+
+- An upgrade guide at the end of the documentation.
+
 ## 10.0.0 - 2026-11-30
 
 `10.x` supports Laravel 10 on PHP 8.1, 8.2 and 8.3.
