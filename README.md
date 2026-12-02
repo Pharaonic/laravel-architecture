@@ -30,6 +30,7 @@ php artisan make:data Order
 ```
 
 ```php
+use Illuminate\Foundation\Http\FormRequest;
 use Pharaonic\Laravel\Architecture\Action;
 use Pharaonic\Laravel\Architecture\Data;
 
@@ -46,21 +47,34 @@ class CreateOrderAction extends Action
     }
 }
 
-class OrderController extends Controller
+class StoreOrderRequest extends FormRequest
 {
-    public function store(Request $request, CreateOrderAction $createOrder)
+    public function rules()
     {
-        $request->validate([
+        return [
             'product' => 'required|string',
             'quantity' => 'required|integer|min:1',
-        ]);
+        ];
+    }
+}
 
-        $order = $createOrder(OrderData::fromRequest($request));
+class OrderController extends Controller
+{
+    public function store(StoreOrderRequest $request, CreateOrderAction $createOrder)
+    {
+        $validated = $request->validated();
+
+        $order = $createOrder(OrderData::fromArray([
+            'product' => $validated['product'],
+            'quantity' => (int) $validated['quantity'], // form input arrives as a string
+        ]));
 
         return redirect()->route('orders.show', $order);
     }
 }
 ```
+
+Data objects never coerce values, so cast form input to the declared types before you build them.
 
 ## Documentation
 
