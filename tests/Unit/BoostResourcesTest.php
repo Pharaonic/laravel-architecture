@@ -32,3 +32,15 @@ test('every skill has frontmatter matching its folder', function () {
         $this->assertNotSame('', trim($fields['description'] ?? ''), 'The skill has a description.');
     }
 });
+
+test('the resources ship in the Composer archive', function () {
+    $attributes = (string) file_get_contents(__DIR__.'/../../.gitattributes');
+
+    $this->assertDoesNotMatchRegularExpression('#^/?resources(/boost)?/?\s+export-ignore#m', $attributes);
+});
+
+test('the guideline names the skill as a Boost 2 addition', function () {
+    $guideline = (string) file_get_contents(BOOST_ROOT.'/guidelines/core.blade.php');
+
+    $this->assertStringContainsString('With Boost 2, the `architecture-development` skill', $guideline);
+});

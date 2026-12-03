@@ -191,6 +191,26 @@ test('default stubs have an empty handle method', function () {
     $this->assertStringContainsString('public function handle(): void', generated('app/Tasks/CalculateTotalTask.php'));
 });
 
+test('every stub declares strict types', function () {
+    runGenerator('make:action', ['name' => 'CreateOrder']);
+    runGenerator('make:task', ['name' => 'CalculateTotal']);
+    runGenerator('make:task', ['name' => 'ApplyCoupon', '--pipeline' => true]);
+    runGenerator('make:service', ['name' => 'Pricing']);
+    runGenerator('make:data', ['name' => 'User']);
+    runGenerator('make:context', ['name' => 'Order']);
+
+    foreach ([
+        'app/Actions/CreateOrderAction.php',
+        'app/Tasks/CalculateTotalTask.php',
+        'app/Tasks/ApplyCouponTask.php',
+        'app/Services/Business/PricingService.php',
+        'app/Data/UserData.php',
+        'app/Contexts/OrderContext.php',
+    ] as $file) {
+        $this->assertStringStartsWith("<?php\n\ndeclare(strict_types=1);\n\nnamespace ", generated($file), $file);
+    }
+});
+
 test('the pipeline stub is a regular task that works in a pipeline', function () {
     runGenerator('make:task', ['name' => 'PassThroughPipeline', '--pipeline' => true]);
     $file = 'app/Tasks/PassThroughPipelineTask.php';

@@ -164,12 +164,14 @@ php artisan make:action CreateOrder --path=modules/Orders/Actions --force
 - The suffix is added unless the name already ends with it. A bare suffix (`Action`) is refused.
 - The namespace comes from the `autoload.psr-4` mapping of `composer.json` that contains the folder; an unmapped or ambiguous folder is refused.
 - An existing file is kept unless `--force` is passed. `--business`, `--integration` and `--boundary` are mutually exclusive.
+- Generated classes start with `declare(strict_types=1);`.
 - `php artisan vendor:publish --tag=architecture-stubs` copies the stubs to `stubs/architecture` for customization.
 
 ## Pitfalls
 
 - Do not expect automatic transactions, logging or events from an Action: write `DB::transaction()` yourself, and keep external calls outside the transaction.
 - `fromRequest()` on a plain `Request` does not validate. Use a FormRequest, or `fromArray($request->validate([...]))`.
+- Form input arrives as strings, and Data never coerces: `'2'` does not fit an `int`. Cast validated values before building, `OrderData::fromArray(['quantity' => (int) $validated['quantity']])`; `fromRequest()` suits JSON input and string fields.
 - Do not use `Data` for execution state, or `Context` for transfer data.
 - `with()` rejects unknown keys and `MapName` names; pass PHP property names.
 - Readonly Data properties are supported; `with()` rebuilds through the constructor.
