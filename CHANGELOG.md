@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
 - AI ready: the docs say Laravel 13 runs Boost 2 (2.2.3+), which installs the guideline and the `architecture-development` skill, and how `boost.json` selects them with `--no-interaction`. The skill covers casting form input and the strict-typed stubs.
+- Static analysis passes on PHP 8.4 and 8.5: `Data` types its internal reflection as `ReflectionClass<Data>`. No behavior change.
 
 ### Changed
 
