@@ -7,7 +7,8 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
-- AI ready: the docs say Boost needs Laravel 12.41.1+, that Boost 2 installs the guideline and the `architecture-development` skill, and how `boost.json` selects them with `--no-interaction`. The skill covers casting form input and the strict-typed stubs.
+- AI ready: the docs say Boost 2 installs the guideline and the `architecture-development` skill from Laravel 12.41.1, that Boost 1.3+ installs the guideline only from Laravel 12.28.1, and how `boost.json` selects them with `--no-interaction`. The skill covers casting form input and the strict-typed stubs.
+- Static analysis passes on PHP 8.4 and 8.5: `Data` types its internal reflection as `ReflectionClass<Data>`. No behavior change.
 
 ### Changed
 
