@@ -10,18 +10,22 @@ With Laravel Boost in your application, run:
 php artisan boost:install
 ```
 
-Boost finds the package's guideline and skill in `vendor/` and adds them for the agents you choose. After updating the package, refresh them with:
+Boost finds the package's resources in `vendor/` and lists `pharaonic/laravel-architecture` among the third-party guidelines and skills; select it to add them for the agents you choose. With `--no-interaction`, Boost installs only the packages already listed under `packages` in your `boost.json`, and adds skills only when `boost.json` already lists skills or you pass `--skills`. After updating the package, refresh them with:
 
 ```bash title="Terminal" no-line-numbers
 php artisan boost:update
 ```
+
+### Boost on Laravel 13
+
+Laravel 13 runs Boost 2 (2.2.3 or later), which adds both the guideline and the `architecture-development` skill. Boost 1 does not support Laravel 13.
 
 ### What the Agent Learns
 
 | Resource | Loaded | Covers |
 | --- | --- | --- |
 | Guideline (`resources/boost/guidelines/core.blade.php`) | In every session | The five classes, `make()` and `handle()`, task pipelines, Data objects and their attributes, the generators, and what the package never does for you |
-| Skill `architecture-development` | When the agent writes or changes a use case, step, service, DTO or context | Choosing a component, the dependency guidelines, every public method, hydration rules, attributes, generator options, pitfalls and testing |
+| Skill `architecture-development` (Boost 2) | When the agent writes or changes a use case, step, service, DTO or context | Choosing a component, the dependency guidelines, every public method, hydration rules, attributes, generator options, pitfalls and testing |
 
 :::tip Keep Them Current
 Add `@php artisan boost:update --ansi` to your Composer `post-update-cmd` scripts so the agent always matches the installed release.

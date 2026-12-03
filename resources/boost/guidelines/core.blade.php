@@ -1,6 +1,6 @@
 ## Architecture (pharaonic/laravel-architecture)
 
-Five abstract classes in `Pharaonic\Laravel\Architecture` structure a Laravel application: `Action` for a complete use case, `Task` for a reusable step, `Service` for a Business, Integration or Boundary capability, `Data` for typed input and output, and `Context` for mutable state shared during one operation. Use the `architecture-development` skill for the full API.
+Five abstract classes in `Pharaonic\Laravel\Architecture` structure a Laravel application: `Action` for a complete use case, `Task` for a reusable step, `Service` for a Business, Integration or Boundary capability, `Data` for typed input and output, and `Context` for mutable state shared during one operation. With Boost 2, the `architecture-development` skill adds the full API.
 
 ### Conventions
 
