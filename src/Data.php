@@ -367,7 +367,7 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
     }
 
     /**
-     * @param  ReflectionClass<object>  $class
+     * @param  ReflectionClass<Data>  $class
      * @return Field
      */
     private static function field(ReflectionClass $class, string $name, ?ReflectionParameter $parameter, ?ReflectionProperty $property): array
@@ -444,7 +444,7 @@ abstract class Data implements Arrayable, Jsonable, JsonSerializable
      *
      * @template A of object
      *
-     * @param  ReflectionClass<object>  $class
+     * @param  ReflectionClass<Data>  $class
      * @param  array<int, ReflectionParameter|ReflectionProperty>  $sources
      * @param  class-string<A>  $attribute
      * @param  callable(A): string  $value
