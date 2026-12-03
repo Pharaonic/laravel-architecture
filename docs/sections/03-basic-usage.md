@@ -10,7 +10,6 @@ use Pharaonic\Laravel\Architecture\Data;
 class OrderData extends Data
 {
     public function __construct(
-        public int $customerId,
         public string $product,
         public int $quantity = 1,
     ) {}
@@ -29,7 +28,6 @@ class CreateOrderAction extends Action
     public function handle(OrderData $data): Order
     {
         return Order::create([
-            'customer_id' => $data->customerId,
             'product' => $data->product,
             'quantity' => $data->quantity,
         ]);
@@ -37,23 +35,64 @@ class CreateOrderAction extends Action
 }
 ```
 
-Call the Action from a controller, a job, a command or a listener. `make()` resolves it through the container, so its constructor dependencies are injected for you.
+Validate the input at the entry point, usually with a FormRequest:
 
-```php title="app/Http/Controllers/OrderController.php"
-public function store(Request $request)
+```php title="app/Http/Requests/StoreOrderRequest.php"
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreOrderRequest extends FormRequest
 {
-    $order = CreateOrderAction::make()->handle(OrderData::fromRequest($request));
-
-    return redirect()->route('orders.show', $order);
+    public function rules()
+    {
+        return [
+            'product' => 'required|string',
+            'quantity' => 'required|integer|min:1',
+        ];
+    }
 }
 ```
 
-The same Action can be type-hinted, built with `new`, or invoked:
+Call the Action from a controller, a job, a command or a listener. `make()` resolves it through the container, so its constructor dependencies are injected for you.
+
+```php title="app/Http/Controllers/OrderController.php"
+namespace App\Http\Controllers;
+
+use App\Actions\CreateOrderAction;
+use App\Data\OrderData;
+use App\Http\Requests\StoreOrderRequest;
+
+class OrderController extends Controller
+{
+    public function store(StoreOrderRequest $request)
+    {
+        $validated = $request->validated();
+
+        $data = OrderData::fromArray([
+            'product' => $validated['product'],
+            'quantity' => (int) $validated['quantity'], // form input arrives as a string
+        ]);
+
+        $order = CreateOrderAction::make()->handle($data);
+
+        return redirect()->route('orders.show', $order);
+    }
+}
+```
+
+:::warning No coercion
+A Data object never converts values: the string `"2"` from a form does not fit an `int` parameter and throws a `TypeError`. Validate first, then cast form input to the declared types. A JSON request already sends `2` as an integer, so `OrderData::fromRequest($request)` works there as is.
+:::
+
+The same Action can be type-hinted, built with `new`, or invoked. With `$data` built as above:
 
 ```php
-public function store(Request $request, CreateOrderAction $createOrder)
+public function store(StoreOrderRequest $request, CreateOrderAction $createOrder)
 {
-    $order = $createOrder(OrderData::fromRequest($request)); // same as ->handle(...)
+    // ... $data as above
+
+    $order = $createOrder($data); // same as $createOrder->handle($data)
 }
 ```
 
