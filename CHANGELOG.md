@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## 11.0.1 - Unreleased
+
+### Fixed
+
+- The README and Basic Usage examples validate with a FormRequest and cast form input before building the Data object; they no longer throw a `TypeError` for form fields such as `quantity=2`. The order example casts its items the same way.
+- AI ready: the docs say Boost needs Laravel 11.45.3+, that Boost 2 installs the guideline and the `architecture-development` skill, and how `boost.json` selects them with `--no-interaction`. The skill covers casting form input and the strict-typed stubs.
+
+### Changed
+
+- The generator stubs start with `declare(strict_types=1);`. Existing classes and published stubs are not changed.
+
+### Added
+
+- An upgrade guide at the end of the documentation.
+
 ## 11.0.0 - 2026-11-30
 
 `11.x` supports Laravel 11 on PHP 8.2, 8.3 and 8.4.
