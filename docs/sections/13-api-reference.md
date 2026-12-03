@@ -71,6 +71,8 @@ The package uses PHP's own exceptions; it defines none.
 | `make:data` | `{name}` `--path=` `--force` |
 | `make:context` | `{name}` `--path=` `--force` |
 
+Each command returns `0` when it writes the class and `1` when it refuses (an existing file without `--force`, an invalid name, or a folder no PSR-4 mapping covers). Generated classes start with `declare(strict_types=1);`.
+
 ### Publish Tags
 
 | Tag | Publishes |
