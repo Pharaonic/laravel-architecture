@@ -16,6 +16,7 @@ All notable changes to this project are documented here.
 ### Added
 
 - An upgrade guide at the end of the documentation.
+- A test that Laravel Boost 1.8 discovers and composes the guideline. `laravel/boost` is a development dependency only; it does not raise the lowest Laravel 10 release.
 
 ## 10.0.0 - 2026-11-30
 
