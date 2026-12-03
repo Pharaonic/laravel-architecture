@@ -18,7 +18,7 @@ php artisan boost:update
 
 ### Boost on Laravel 11
 
-Boost needs Laravel 11.45.3 or later. There Composer installs Boost 2, which adds both the guideline and the `architecture-development` skill. If your application stays on Boost 1.8, it installs the guideline only: Boost 1.8 has no package skills.
+Boost needs Laravel 11.45.3 or later. There Composer installs Boost 2, which adds both the guideline and the `architecture-development` skill. If your application stays on Boost 1 (1.3 or later), it installs the guideline only: Boost 1 has no package skills.
 
 ### What the Agent Learns
 
